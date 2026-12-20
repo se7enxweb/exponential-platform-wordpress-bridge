@@ -110,7 +110,7 @@ final class WordPressKernel implements ForeignKernelInterface
         return 'wordpress';
     }
 
-    public function getMode(): KernelMode
+    public function getMode(): string
     {
         return KernelMode::InProcess;
     }

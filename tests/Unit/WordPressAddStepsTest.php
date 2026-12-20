@@ -42,7 +42,7 @@ final class WordPressAddStepsTest extends TestCase
             private bool $fail;
             public function __construct(array &$calls, bool $fail)
             {
-                $this->calls = $calls;
+                $this->calls = &$calls;
                 $this->fail = $fail;
             }
 
