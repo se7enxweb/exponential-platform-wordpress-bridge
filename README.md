@@ -31,7 +31,8 @@ lifetime, request binding, replay) and logs the linked WordPress user in. Anythi
 badly signed is ignored.
 
 Companion settings (constants or environment, never literal secrets): `EXP_MKB_INSTANCE`,
-`EXP_MKB_KEYS` (JSON, key id => base64 secret), `EXP_MKB_USERS` (`platform-master`, `two-way`,
+`EXP_MKB_KEYS` (JSON, key id => base64 secret) or `EXP_MKB_KEYS_FILE` (a file holding that JSON,
+readable only by the pool user; preferred, since PHP-FPM's `env[]` strips JSON quotes), `EXP_MKB_USERS` (`platform-master`, `two-way`,
 `separate`), `EXP_MKB_LINK_BY_LOGIN`.
 
 ## Configuration (in-process)

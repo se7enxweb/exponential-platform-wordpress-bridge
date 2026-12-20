@@ -8,6 +8,7 @@
  * that are versioned):
  *   EXP_MKB_INSTANCE   the instance name the platform signs for (the assertion's audience)
  *   EXP_MKB_KEYS       JSON object: key id => base64 secret, current key first
+ *   EXP_MKB_KEYS_FILE  path to a file with that JSON (preferred for PHP-FPM pools)
  *   EXP_MKB_USERS      platform-master (default), two-way or separate
  *   EXP_MKB_LINK_BY_LOGIN  1 to link a platform user to the WordPress user with the same login
  *
@@ -105,7 +106,7 @@ final class Exp_Mkb_Companion
         if (!is_array($header) || 'HS256' !== (isset($header['alg']) ? $header['alg'] : null) || self::TYPE !== (isset($header['typ']) ? $header['typ'] : null)) {
             throw new Exception('unsupported header');
         }
-        $keys = json_decode((string) self::setting('EXP_MKB_KEYS', '{}'), true);
+        $keys = self::keys();
         $kid = isset($header['kid']) ? (string) $header['kid'] : '';
         if (!is_array($keys) || !isset($keys[$kid])) {
             throw new Exception('unknown key id');
@@ -143,6 +144,20 @@ final class Exp_Mkb_Companion
         }
 
         return $c;
+    }
+
+    /**
+     * Key id => base64 secret, from EXP_MKB_KEYS (JSON) or EXP_MKB_KEYS_FILE (a JSON file readable
+     * only by the pool user). The file form keeps the secret out of the environment and avoids
+     * PHP-FPM's ini parser, which strips the double quotes of a JSON value in env[].
+     */
+    private static function keys()
+    {
+        $file = self::setting('EXP_MKB_KEYS_FILE');
+        $json = (null !== $file && is_readable((string) $file)) ? (string) file_get_contents((string) $file) : (string) self::setting('EXP_MKB_KEYS', '{}');
+        $keys = json_decode($json, true);
+
+        return is_array($keys) ? $keys : array();
     }
 
     private static function rememberNonce($nonce, $ttl)
