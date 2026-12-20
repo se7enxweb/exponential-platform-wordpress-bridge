@@ -30,6 +30,7 @@ final class WordPressKernel implements ForeignKernelInterface
 {
     private bool $booted = false;
     private bool $handled = false;
+    private bool $finished = false;
     private readonly StateGuard $guard;
 
     /** @var array<string, mixed> request superglobals for the next run */
@@ -107,7 +108,20 @@ final class WordPressKernel implements ForeignKernelInterface
 
     public function reset(): void
     {
+        $this->finish();
         $this->requestGlobals = [];
+    }
+
+    /** Runs WordPress's shutdown actions once, inside. Called by reset() and at process end. */
+    public function finish(): void
+    {
+        if (!$this->booted || $this->finished || $this->guard->isInside()) {
+            return;
+        }
+        $this->finished = true;
+        $this->guard->run(static function (): void {
+            self::runShutdownInside();
+        });
     }
 
     public function handle(Request $request): Response
@@ -133,6 +147,7 @@ final class WordPressKernel implements ForeignKernelInterface
                     \wp();
                     require ABSPATH . WPINC . '/template-loader.php';
                     self::runShutdownInside();
+                    $this->finished = true;
                 } finally {
                     $output = (string) ob_get_clean();
                 }
@@ -193,6 +208,12 @@ final class WordPressKernel implements ForeignKernelInterface
         }
         // wp-config.php sets these at file scope; WordPress reads them as globals.
         $GLOBALS['table_prefix'] = $this->tablePrefix;
+
+        // Registered before WordPress registers its own: WordPress's shutdown actions then run
+        // inside the guard, with WordPress's view of the request, and nothing is left for later.
+        register_shutdown_function(function (): void {
+            $this->finish();
+        });
 
         self::loadSettings();
         $this->booted = true;
