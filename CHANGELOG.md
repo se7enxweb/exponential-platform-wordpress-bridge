@@ -14,3 +14,7 @@ Nothing is released yet. The first release of this branch will be `5.0.0.0`; sam
   pool, front controller, wp-config.php and signing key file.
 - Added: A fatal error inside in-process WordPress gives a plain error page and a log line.
 - Updated: The companion reads its keys from EXP_MKB_KEYS_FILE as well.
+- Updated: Requires the wordpress profile package
+  (`se7enxweb/exponential-platform-multi-kernel-profile-wordpress`), whose version lifecycle
+  kernel:add follows; it conflicts with johnpbloch/wordpress-core 7.0 and later, so an update cannot
+  move the core past the versions decision 11 covers.
