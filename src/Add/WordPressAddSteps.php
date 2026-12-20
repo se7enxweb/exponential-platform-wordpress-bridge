@@ -124,7 +124,7 @@ final class WordPressAddSteps implements AddStepProviderInterface
         $contentExisted = is_dir($content);
         $steps[] = new AddStep(
             'content',
-            sprintf('create %s (uploads, plugins, themes, mu-plugins with the companion)', $content),
+            sprintf('create %s (uploads, plugins, themes, mu-plugins with the companion); tables %s* in the %s database (%s)', $content, $prefix, $dbMode, $prefixPlan['check']),
             ['dir' => $content, 'companion' => $companion, 'database' => $prefixPlan],
             static function () use ($fs, $content, $companion): void {
                 foreach (['uploads', 'plugins', 'themes', 'mu-plugins'] as $dir) {
