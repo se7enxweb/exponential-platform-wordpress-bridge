@@ -29,6 +29,7 @@ final class ExponentialWordPressBridgeBundle extends Bundle
             ->addTag(ExponentialMultiKernelExtension::ADD_STEP_TAG);
         $container->register(\Exponential\MultiKernel\WordPress\Run\WordPressRunProvider::class)
             ->addTag(ExponentialMultiKernelExtension::RUN_TAG);
+        $container->register(\Exponential\MultiKernel\WordPress\Remove\WordPressRemoveSteps::class)->addTag(ExponentialMultiKernelExtension::REMOVE_STEP_TAG);
     }
 
     public function getPath(): string
