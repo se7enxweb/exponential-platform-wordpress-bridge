@@ -9,6 +9,7 @@ use Exponential\MultiKernel\Add\AddRefusedException;
 use Exponential\MultiKernel\Add\AddStep;
 use Exponential\MultiKernel\Add\AddStepProviderInterface;
 use Exponential\MultiKernel\System\ComposerRunnerInterface;
+use Exponential\MultiKernel\System\ComposerSnapshot;
 use Exponential\MultiKernel\System\FpmPoolGenerator;
 use Exponential\MultiKernel\System\TablePrefixCheckerInterface;
 use Symfony\Component\Filesystem\Filesystem;
@@ -100,20 +101,28 @@ final class WordPressAddSteps implements AddStepProviderInterface
 
         $steps = [];
 
-        // 1. Composer.
+        // 1. Composer. Without the project's scripts (a DXP project runs yarn and asset builds on
+        // every update); all or nothing through a snapshot of composer.json and composer.lock.
         if (!$context->option('no-composer')) {
             $composerJson = $project . '/composer.json';
             $alreadyRequired = is_file($composerJson) && isset((json_decode((string) file_get_contents($composerJson), true)['require'] ?? [])[self::CORE_PACKAGE]);
             $composer = $this->composer;
+            $snapshot = null;
             $steps[] = new AddStep(
                 'composer',
-                sprintf('composer require %s:%s', self::CORE_PACKAGE, $constraint),
+                sprintf('composer require %s:%s --no-scripts', self::CORE_PACKAGE, $constraint),
                 ['packages' => [self::CORE_PACKAGE . ':' . $constraint], 'already_required' => $alreadyRequired],
-                static function () use ($composer, $project, $constraint): void {
-                    $composer->run($project, ['require', self::CORE_PACKAGE . ':' . $constraint]);
+                static function () use ($composer, $project, $constraint, &$snapshot): void {
+                    $snapshot = ComposerSnapshot::take($project);
+                    try {
+                        $composer->run($project, ['require', self::CORE_PACKAGE . ':' . $constraint, '--no-scripts']);
+                    } catch (\Throwable $e) {
+                        $snapshot->restore($composer);
+                        throw $e;
+                    }
                 },
-                $alreadyRequired ? null : static function () use ($composer, $project): void {
-                    $composer->run($project, ['remove', self::CORE_PACKAGE]);
+                $alreadyRequired ? null : static function () use ($composer, &$snapshot): void {
+                    $snapshot?->restore($composer);
                 },
             );
         }

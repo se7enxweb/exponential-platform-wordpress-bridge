@@ -45,8 +45,14 @@ final class WordPressAddStepsTest extends TestCase
             public function run(string $projectDir, array $arguments): void
             {
                 $this->calls[] = $arguments;
-                if ($this->fail && 'require' === $arguments[0]) {
-                    throw new \RuntimeException('composer failed');
+                if ('require' === $arguments[0]) {
+                    // Composer writes composer.json before its scripts run (and fail).
+                    $json = json_decode((string) file_get_contents($projectDir . '/composer.json'), true);
+                    $json['require'][explode(':', $arguments[1])[0]] = explode(':', $arguments[1])[1];
+                    file_put_contents($projectDir . '/composer.json', json_encode($json));
+                    if ($this->fail) {
+                        throw new \RuntimeException('composer failed');
+                    }
                 }
             }
         };
@@ -82,7 +88,7 @@ final class WordPressAddStepsTest extends TestCase
         $context = $this->context();
         $steps = $this->provider()->steps($context);
         self::assertSame(['composer', 'content', 'static'], array_map(static fn ($s) => $s->name, $steps));
-        self::assertSame('composer require johnpbloch/wordpress-core:^6.0', $steps[0]->summary);
+        self::assertSame('composer require johnpbloch/wordpress-core:^6.0 --no-scripts', $steps[0]->summary);
         self::assertSame('free', $steps[1]->plan['database']['check']);
         self::assertSame($this->project . '/vendor/johnpbloch/wordpress-core', $context->instance['root']);
         self::assertSame('wp_blog_', $context->instance['options']['table_prefix']);
@@ -90,7 +96,7 @@ final class WordPressAddStepsTest extends TestCase
         self::assertSame([], $this->composerCalls, 'planning changes nothing');
 
         self::assertTrue((new StepRunner())->run($steps)->ok);
-        self::assertSame([['require', 'johnpbloch/wordpress-core:^6.0']], $this->composerCalls);
+        self::assertSame([['require', 'johnpbloch/wordpress-core:^6.0', '--no-scripts']], $this->composerCalls);
         self::assertFileExists($this->project . '/wordpress/blog/wp-content/mu-plugins/exp-mkb-companion.php');
         $static = (string) file_get_contents($this->project . '/var/multi-kernel/system/blog/static-assets.conf');
         self::assertStringContainsString('AliasMatch "^/blog/wp-content/', $static);
@@ -139,6 +145,8 @@ final class WordPressAddStepsTest extends TestCase
         self::assertFalse($result->ok);
         self::assertSame('composer', $result->failedStep);
         self::assertDirectoryDoesNotExist($this->project . '/wordpress');
+        self::assertSame('{"require": {}}', file_get_contents($this->project . '/composer.json'), 'composer.json is restored');
+        self::assertSame(['install', '--no-scripts'], end($this->composerCalls));
     }
 
     public function testExistingRequirementIsNotRemovedOnRollback(): void
