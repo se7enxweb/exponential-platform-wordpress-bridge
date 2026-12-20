@@ -9,7 +9,7 @@ if (str_starts_with($uri, '/blog/die')) {
 }
 if (str_starts_with($uri, '/blog/fatal')) {
     echo 'half a page';
-    undefined_function_in_wordpress();
+    require __DIR__ . '/redeclare.php';
 }
 if (str_starts_with($uri, '/blog/missing')) {
     status_header(404);
