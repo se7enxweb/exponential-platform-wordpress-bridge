@@ -19,6 +19,8 @@ final class CaptureState
     /** @var array<string, list<string>> */
     public array $headers = [];
 
+    private const string FATAL_PAGE = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>500 This page could not be loaded</title></head><body><main><h1>This page could not be loaded</h1><p>Please try again in a moment.</p></main></body></html>\n";
+
     private bool $armed = false;
     private static bool $shutdownRegistered = false;
 
@@ -32,11 +34,29 @@ final class CaptureState
         if (!self::$shutdownRegistered) {
             self::$shutdownRegistered = true;
             register_shutdown_function(function (): void {
-                if ($this->armed) {
-                    // WordPress called exit while it ran in-process. Its output is still buffered;
-                    // let it out rather than send an empty page, and say so in the log.
-                    error_log('exponential-multi-kernel: WordPress ended the request with exit while running in-process; route this path through proxy mode.');
+                if (!$this->armed) {
+                    return;
                 }
+                $error = error_get_last();
+                if (null !== $error && \in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
+                    // A fatal error inside WordPress (MKB-R04): no half page, the visitor gets a plain
+                    // error page and the log says where it happened.
+                    error_log(sprintf('exponential-multi-kernel: fatal error inside in-process WordPress: %s in %s:%d', $error['message'], $error['file'], $error['line']));
+                    while (ob_get_level() > 0) {
+                        ob_end_clean();
+                    }
+                    if (!headers_sent()) {
+                        http_response_code(500);
+                        header('Content-Type: text/html; charset=UTF-8');
+                        header('Cache-Control: no-store, private');
+                    }
+                    echo self::FATAL_PAGE;
+
+                    return;
+                }
+                // WordPress called exit while it ran in-process. Its output is still buffered; let it
+                // out rather than send an empty page, and say so in the log.
+                error_log('exponential-multi-kernel: WordPress ended the request with exit while running in-process; route this path through proxy mode.');
             });
         }
     }

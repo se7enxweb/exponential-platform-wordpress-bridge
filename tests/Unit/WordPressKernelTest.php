@@ -105,6 +105,27 @@ final class WordPressKernelTest extends TestCase
         self::assertSame(1, $GLOBALS['fake_wp_booted']);
     }
 
+    public function testFatalErrorGivesAPlainErrorPage(): void
+    {
+        // A fatal error ends the process, so it runs in a child PHP and its output is inspected.
+        $script = sys_get_temp_dir() . '/mkb-wp-fatal-' . bin2hex(random_bytes(4)) . '.php';
+        file_put_contents($script, sprintf(<<<'PHP'
+            <?php
+            require %s;
+            ini_set('error_log', %s);
+            ini_set('display_errors', '0');
+            $k = (new Exponential\MultiKernel\WordPress\Kernel\WordPressKernelFactory())->create('blog', ['root' => %s, 'public_base_url' => 'https://www.example.com/blog']);
+            $k->handle(Symfony\Component\HttpFoundation\Request::create('https://www.example.com/blog/fatal'));
+            PHP, var_export(\dirname(__DIR__, 2) . '/vendor/autoload.php', true), var_export($script . '.log', true), var_export(self::ROOT, true)));
+        exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($script) . ' 2>/dev/null', $out);
+        $page = implode("\n", $out);
+        self::assertStringContainsString('This page could not be loaded', $page);
+        self::assertStringNotContainsString('half a page', $page, 'the partial WordPress output is dropped');
+        self::assertStringContainsString('fatal error inside in-process WordPress', (string) file_get_contents($script . '.log'));
+        @unlink($script);
+        @unlink($script . '.log');
+    }
+
     public function testFactorySupportsOnlyInProcessWordPress(): void
     {
         $f = new WordPressKernelFactory();

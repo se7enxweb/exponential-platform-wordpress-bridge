@@ -7,6 +7,10 @@ if (str_starts_with($uri, '/blog/redirect')) {
 if (str_starts_with($uri, '/blog/die')) {
     wp_die('Sorry, you are not allowed to do that.', '', ['response' => 403]);
 }
+if (str_starts_with($uri, '/blog/fatal')) {
+    echo 'half a page';
+    undefined_function_in_wordpress();
+}
 if (str_starts_with($uri, '/blog/missing')) {
     status_header(404);
 }
