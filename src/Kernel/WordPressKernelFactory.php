@@ -18,7 +18,10 @@ use Exponential\MultiKernel\Kernel\KernelMode;
  */
 final class WordPressKernelFactory implements KernelFactoryInterface
 {
-    public function supports(string $kernelType, KernelMode $mode, array $config): bool
+    /**
+     * @param mixed $mode
+     */
+    public function supports(string $kernelType, $mode, array $config): bool
     {
         return 'wordpress' === $kernelType && KernelMode::InProcess === $mode;
     }

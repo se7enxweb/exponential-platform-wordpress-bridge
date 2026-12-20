@@ -29,13 +29,29 @@ use Symfony\Component\Filesystem\Filesystem;
  */
 final class WordPressAddSteps implements AddStepProviderInterface
 {
-    public const string CORE_PACKAGE = 'johnpbloch/wordpress-core';
+    /**
+     * @readonly
+     */
+    private ComposerRunnerInterface $composer;
+    /**
+     * @readonly
+     */
+    private ?TablePrefixCheckerInterface $prefixes = null;
+    /**
+     * @readonly
+     */
+    private Filesystem $fs;
+    /**
+     * @var string
+     */
+    public const CORE_PACKAGE = 'johnpbloch/wordpress-core';
 
-    public function __construct(
-        private readonly ComposerRunnerInterface $composer,
-        private readonly ?TablePrefixCheckerInterface $prefixes = null,
-        private readonly Filesystem $fs = new Filesystem(),
-    ) {
+    public function __construct(ComposerRunnerInterface $composer, ?TablePrefixCheckerInterface $prefixes = null, ?Filesystem $fs = null)
+    {
+        $fs ??= new Filesystem();
+        $this->composer = $composer;
+        $this->prefixes = $prefixes;
+        $this->fs = $fs;
     }
 
     public function supports(string $kernel): bool
@@ -122,7 +138,7 @@ final class WordPressAddSteps implements AddStepProviderInterface
                     }
                 },
                 $alreadyRequired ? null : static function () use ($composer, &$snapshot): void {
-                    $snapshot?->restore($composer);
+                    ($nullsafeVariable1 = $snapshot) ? $nullsafeVariable1->restore($composer) : null;
                 },
             );
         }
@@ -211,8 +227,8 @@ final class WordPressAddSteps implements AddStepProviderInterface
 
     private static function resolveDsn(string $value): ?string
     {
-        if (str_starts_with($value, 'env:')) {
-            $env = $_SERVER[substr($value, 4)] ?? $_ENV[substr($value, 4)] ?? getenv(substr($value, 4));
+        if (strncmp($value, 'env:', strlen('env:')) === 0) {
+            $env = $_SERVER[substr($value, 4)] ?? $_ENV[substr($value, 4)] ?? getenv((string) substr($value, 4));
 
             return \is_string($env) && '' !== $env ? $env : null;
         }

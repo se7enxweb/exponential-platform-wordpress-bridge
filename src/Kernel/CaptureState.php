@@ -19,7 +19,10 @@ final class CaptureState
     /** @var array<string, list<string>> */
     public array $headers = [];
 
-    private const string FATAL_PAGE = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>500 This page could not be loaded</title></head><body><main><h1>This page could not be loaded</h1><p>Please try again in a moment.</p></main></body></html>\n";
+    /**
+     * @var string
+     */
+    private const FATAL_PAGE = "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><title>500 This page could not be loaded</title></head><body><main><h1>This page could not be loaded</h1><p>Please try again in a moment.</p></main></body></html>\n";
 
     private bool $armed = false;
     private static bool $shutdownRegistered = false;
@@ -99,8 +102,14 @@ final class CaptureState
         }, PHP_INT_MAX);
     }
 
-    /** The wp_die handler: never returns. */
-    public function die(mixed $message = '', mixed $title = '', mixed $args = []): never
+    /**
+     * The wp_die handler: never returns.
+     * @return never
+     * @param mixed $message
+     * @param mixed $title
+     * @param mixed $args
+     */
+    public function die($message = '', $title = '', $args = [])
     {
         $status = 500;
         if (\is_array($args) && isset($args['response'])) {
@@ -120,7 +129,7 @@ final class CaptureState
     public function collectRawHeaders(): void
     {
         foreach (headers_list() as $line) {
-            if (\in_array($line, $this->platformHeaders, true) || !str_contains($line, ':')) {
+            if (\in_array($line, $this->platformHeaders, true) || strpos($line, ':') === false) {
                 continue;
             }
             [$name, $value] = explode(':', $line, 2);

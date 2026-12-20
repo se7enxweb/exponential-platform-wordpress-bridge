@@ -16,7 +16,7 @@ function apply_filters($hook, $value, ...$rest) {
 function status_header($code) { apply_filters('status_header', "HTTP/1.1 $code", $code); }
 function wp_redirect($location, $status = 302) { $location = apply_filters('wp_redirect', $location, $status); if (!$location) { return false; } header("Location: $location", true, $status); return true; }
 function wp_die($message = '', $title = '', $args = []) { $handler = apply_filters('wp_die_handler', '_default_wp_die_handler'); call_user_func($handler, $message, $title, $args); exit; }
-function url_to_postid($url) { return str_contains($url, '/blog/hello') ? 7 : 0; }
+function url_to_postid($url) { return strpos($url, '/blog/hello') !== false ? 7 : 0; }
 function wp() {
     $GLOBALS['fake_wp_request'] = $_SERVER['REQUEST_URI'];
     $GLOBALS['fake_wp_cookies'] = $_COOKIE;

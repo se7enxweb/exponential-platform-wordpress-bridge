@@ -28,10 +28,40 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class WordPressKernel implements ForeignKernelInterface
 {
+    /**
+     * @readonly
+     */
+    private string $name;
+    /**
+     * @var string
+     * @readonly
+     */
+    private string $root;
+    /**
+     * @var array<string, mixed>
+     * @readonly
+     */
+    private array $constants;
+    /**
+     * @readonly
+     */
+    private string $tablePrefix = 'wp_';
+    /**
+     * @var string|null
+     * @readonly
+     */
+    private ?string $mount = null;
+    /**
+     * @readonly
+     */
+    private ?CaptureState $capture = null;
     private bool $booted = false;
     private bool $handled = false;
     private bool $finished = false;
-    private readonly StateGuard $guard;
+    /**
+     * @readonly
+     */
+    private StateGuard $guard;
 
     /** @var array<string, mixed> request superglobals for the next run */
     private array $requestGlobals = [];
@@ -42,13 +72,19 @@ final class WordPressKernel implements ForeignKernelInterface
      * @param string|null          $mount     path prefix the instance is mounted at, e.g. "/blog"
      */
     public function __construct(
-        private readonly string $name,
-        private readonly string $root,
-        private readonly array $constants,
-        private readonly string $tablePrefix = 'wp_',
-        private readonly ?string $mount = null,
-        private readonly ?CaptureState $capture = null,
+        string $name,
+        string $root,
+        array $constants,
+        string $tablePrefix = 'wp_',
+        ?string $mount = null,
+        ?CaptureState $capture = null
     ) {
+        $this->name = $name;
+        $this->root = $root;
+        $this->constants = $constants;
+        $this->tablePrefix = $tablePrefix;
+        $this->mount = $mount;
+        $this->capture = $capture;
         $this->guard = new StateGuard($root, function (): void {
             foreach ($this->requestGlobals as $key => $value) {
                 $GLOBALS[$key] = $value;
@@ -84,9 +120,12 @@ final class WordPressKernel implements ForeignKernelInterface
         return $this->booted;
     }
 
-    public function runInside(callable $callback): mixed
+    /**
+     * @return mixed
+     */
+    public function runInside(callable $callback)
     {
-        return $this->guard->run(function () use ($callback): mixed {
+        return $this->guard->run(function () use ($callback) {
             $this->boot();
 
             return $callback();
@@ -245,8 +284,11 @@ final class WordPressKernel implements ForeignKernelInterface
         require ABSPATH . 'wp-settings.php';
     }
 
-    /** Platform session and login cookies never reach WordPress (decision 51). */
-    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
+    /**
+     * Platform session and login cookies never reach WordPress (decision 51).
+     * @var mixed[]
+     */
+    public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
 
     /**
      * @param array<string, mixed> $cookies
@@ -257,7 +299,7 @@ final class WordPressKernel implements ForeignKernelInterface
     {
         foreach (array_keys($cookies) as $name) {
             foreach (self::PLATFORM_COOKIES as $pattern) {
-                if (str_ends_with($pattern, '*') ? str_starts_with((string) $name, substr($pattern, 0, -1)) : $name === $pattern) {
+                if (substr_compare($pattern, '*', -strlen('*')) === 0 ? strncmp((string) $name, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) === 0 : $name === $pattern) {
                     unset($cookies[$name]);
                 }
             }

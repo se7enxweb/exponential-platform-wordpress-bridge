@@ -11,7 +11,10 @@ namespace Exponential\MultiKernel\WordPress\Add;
  */
 final class StaticAssets
 {
-    public const string EXTENSIONS = 'css|js|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|otf|mp4|webm|mp3|pdf';
+    /**
+     * @var string
+     */
+    public const EXTENSIONS = 'css|js|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|otf|mp4|webm|mp3|pdf';
 
     public static function snippet(string $publicPath, string $core, string $content): string
     {

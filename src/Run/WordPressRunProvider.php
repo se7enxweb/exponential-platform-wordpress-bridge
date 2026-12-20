@@ -23,17 +23,30 @@ use Symfony\Component\Process\ExecutableFinder;
  */
 final class WordPressRunProvider implements RunProviderInterface
 {
-    private const array REFUSED = [
+    /**
+     * @readonly
+     */
+    private Filesystem $fs;
+    /**
+     * @var \Closure(string): ?string|null
+     * @readonly
+     */
+    private ?\Closure $which = null;
+    /**
+     * @var mixed[]
+     */
+    private const REFUSED = [
         ['core', 'update'], ['core', 'download'], ['cli', 'update'],
         ['plugin', 'install'], ['plugin', 'update'], ['plugin', 'delete'],
         ['theme', 'install'], ['theme', 'update'], ['theme', 'delete'],
     ];
 
     /** @param (\Closure(string): ?string)|null $which finds an executable on the PATH */
-    public function __construct(
-        private readonly Filesystem $fs = new Filesystem(),
-        private readonly ?\Closure $which = null,
-    ) {
+    public function __construct(?Filesystem $fs = null, ?\Closure $which = null)
+    {
+        $fs ??= new Filesystem();
+        $this->fs = $fs;
+        $this->which = $which;
     }
 
     public function supports(string $kernel): bool
@@ -48,7 +61,7 @@ final class WordPressRunProvider implements RunProviderInterface
 
     public function refuse(array $args): ?string
     {
-        $words = array_values(array_filter($args, static fn (string $a): bool => !str_starts_with($a, '-')));
+        $words = array_values(array_filter($args, static fn (string $a): bool => strncmp($a, '-', strlen('-')) !== 0));
         foreach (self::REFUSED as $prefix) {
             if (\array_slice($words, 0, \count($prefix)) === $prefix) {
                 return sprintf('"wp %s" changes code outside Composer and is refused; use composer require/update instead.', implode(' ', $prefix));

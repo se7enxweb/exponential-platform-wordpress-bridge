@@ -16,7 +16,10 @@ use PHPUnit\Framework\TestCase;
  */
 final class CompanionTest extends TestCase
 {
-    private const string SECRET = 'companion-test-secret-32-bytes!!';
+    /**
+     * @var string
+     */
+    private const SECRET = 'companion-test-secret-32-bytes!!';
 
     private static function boot(?string $token, string $uri = '/blog/wp-admin/', string $method = 'GET'): void
     {
@@ -42,7 +45,9 @@ final class CompanionTest extends TestCase
         return (new AssertionSigner(new KeyRing(['k1' => $secret])))->sign(new Identity('14', 'editor', ['editor'], 'eng'), $audience, 'GET', $path, '', 'rid-9');
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testValidAssertionLinksUserByLogin(): void
     {
         self::boot(self::token());
@@ -53,30 +58,38 @@ final class CompanionTest extends TestCase
         self::assertArrayNotHasKey('HTTP_X_EXP_KERNEL_IDENTITY', $_SERVER, 'the raw header is not left for plugins to read');
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testForgedAssertionIsIgnored(): void
     {
-        self::boot(self::token(secret: str_repeat('x', 32)));
+        self::boot(self::token('blog', '/blog/wp-admin/', str_repeat('x', 32)));
         self::assertSame('bad signature', \Exp_Mkb_Companion::$error);
         self::assertNull(\Exp_Mkb_Companion::claims());
         self::assertSame(0, \Exp_Mkb_Companion::determineUser(0));
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testOtherAudienceAndOtherPathAreRefused(): void
     {
         self::boot(self::token('shop'));
         self::assertSame('wrong audience', \Exp_Mkb_Companion::$error);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testBoundToPath(): void
     {
-        self::boot(self::token(path: '/blog/other/'));
+        self::boot(self::token('blog', '/blog/other/'));
         self::assertSame('bound to another request', \Exp_Mkb_Companion::$error);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testNoHeaderMeansAnonymous(): void
     {
         self::boot(null);

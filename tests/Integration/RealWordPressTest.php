@@ -45,7 +45,9 @@ final class RealWordPressTest extends TestCase
         ]);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testFrontPageInProcess(): void
     {
         $home = rtrim((string) getenv('MKB_WP_HOME'), '/');
@@ -53,7 +55,6 @@ final class RealWordPressTest extends TestCase
         $start = hrtime(true);
         $response = self::kernel()->handle(Request::create($home . '/', 'GET', [], [], [], ['REMOTE_ADDR' => '127.0.0.1']));
         $ms = (hrtime(true) - $start) / 1e6;
-
         self::assertSame(200, $response->getStatusCode(), substr((string) $response->getContent(), 0, 500));
         self::assertStringContainsString('<html', (string) $response->getContent());
         if (getenv('MKB_WP_EXPECT')) {
@@ -65,7 +66,9 @@ final class RealWordPressTest extends TestCase
         }
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testFacadeCallsInsideWordPress(): void
     {
         $kernel = self::kernel();
@@ -75,7 +78,9 @@ final class RealWordPressTest extends TestCase
         self::assertMatchesRegularExpression('/^6\./', $version);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testLoginPageIsServedWithoutExit(): void
     {
         $home = rtrim((string) getenv('MKB_WP_HOME'), '/');

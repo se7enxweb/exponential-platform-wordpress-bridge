@@ -38,8 +38,12 @@ final class WordPressAddStepsTest extends TestCase
     {
         $calls = &$this->composerCalls;
         $composer = new class ($calls, $composerFails) implements ComposerRunnerInterface {
-            public function __construct(private array &$calls, private bool $fail)
+            private array $calls;
+            private bool $fail;
+            public function __construct(array &$calls, bool $fail)
             {
+                $this->calls = $calls;
+                $this->fail = $fail;
             }
 
             public function run(string $projectDir, array $arguments): void
@@ -57,10 +61,12 @@ final class WordPressAddStepsTest extends TestCase
             }
         };
         $prefixes = new class ($tables) implements TablePrefixCheckerInterface {
+            private ?array $tables;
             public ?string $asked = null;
 
-            public function __construct(private ?array $tables)
+            public function __construct(?array $tables)
             {
+                $this->tables = $tables;
             }
 
             public function tablesWithPrefix(string $dsn, string $prefix): ?array

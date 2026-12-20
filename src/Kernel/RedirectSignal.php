@@ -7,8 +7,18 @@ namespace Exponential\MultiKernel\WordPress\Kernel;
 /** WordPress asked for a redirect; thrown instead of the `exit` that follows it in WordPress. */
 final class RedirectSignal extends \RuntimeException
 {
-    public function __construct(public readonly string $location, public readonly int $status = 302)
+    /**
+     * @readonly
+     */
+    public string $location;
+    /**
+     * @readonly
+     */
+    public int $status = 302;
+    public function __construct(string $location, int $status = 302)
     {
+        $this->location = $location;
+        $this->status = $status;
         parent::__construct(sprintf('WordPress redirect to %s (%d)', $location, $status));
     }
 }

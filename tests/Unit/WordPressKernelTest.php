@@ -17,7 +17,10 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class WordPressKernelTest extends TestCase
 {
-    private const string ROOT = __DIR__ . '/../Fixtures/fake-wordpress';
+    /**
+     * @var string
+     */
+    private const ROOT = __DIR__ . '/../Fixtures/fake-wordpress';
 
     private static function kernel(): WordPressKernel
     {
@@ -37,18 +40,18 @@ final class WordPressKernelTest extends TestCase
         ], [], ['REMOTE_ADDR' => '203.0.113.9']);
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testRendersPageAndRestoresPlatformState(): void
     {
         $_SERVER['REQUEST_URI'] = '/platform';
         date_default_timezone_set('Europe/Berlin');
         $cwd = getcwd();
-
         $kernel = self::kernel();
         self::assertSame(KernelMode::InProcess, $kernel->getMode());
         self::assertFalse($kernel->isBooted(), 'lazy');
         $response = $kernel->handle(self::request('/blog/2026/hello/?x=1'));
-
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('Fake WordPress: /blog/2026/hello/?x=1', (string) $response->getContent());
         self::assertSame('text/html; charset=UTF-8', $response->headers->get('content-type'));
@@ -57,13 +60,14 @@ final class WordPressKernelTest extends TestCase
         self::assertSame(['wordpress_test_cookie' => 'WP Cookie check'], $GLOBALS['fake_wp_cookies'], 'platform cookies never reach WordPress');
         self::assertTrue(\defined('DISALLOW_FILE_MODS') && DISALLOW_FILE_MODS, 'updaters and file edits are off');
         self::assertSame('https://www.example.com/blog', WP_HOME);
-
         self::assertSame('/platform', $_SERVER['REQUEST_URI']);
         self::assertSame('Europe/Berlin', date_default_timezone_get());
         self::assertSame($cwd, getcwd());
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testRedirectInsteadOfExit(): void
     {
         $response = self::kernel()->handle(self::request('/blog/redirect'));
@@ -71,7 +75,9 @@ final class WordPressKernelTest extends TestCase
         self::assertSame('https://www.example.com/blog/target/', $response->headers->get('location'));
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testWpDieInsteadOfExit(): void
     {
         $response = self::kernel()->handle(self::request('/blog/die'));
@@ -79,13 +85,17 @@ final class WordPressKernelTest extends TestCase
         self::assertStringContainsString('not allowed', (string) $response->getContent());
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testStatusFromWordPress(): void
     {
         self::assertSame(404, self::kernel()->handle(self::request('/blog/missing'))->getStatusCode());
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testSecondMainRequestIsRefused(): void
     {
         $kernel = self::kernel();
@@ -94,7 +104,9 @@ final class WordPressKernelTest extends TestCase
         $kernel->handle(self::request('/blog/again'));
     }
 
-    #[RunInSeparateProcess]
+    /**
+     * @runInSeparateProcess
+     */
     public function testRunInsideBootsOnceAndMatches(): void
     {
         $kernel = self::kernel();
