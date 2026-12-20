@@ -3,8 +3,7 @@
 `se7enxweb/exponential-platform-wordpress-bridge` adds WordPress 6.x to the Exponential Platform
 Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status: private, in development.** Not on Packagist and not released. Branch `4.x`: DXP 4.6
-> (Synergy 5.4, PHP 7.4 to 8.5); `5.x` and `6.x` for the newer lines.
+> **Status: private, in development.** Not on Packagist and not released. Branch `2.x`: DXP 2.5 (Synergy 3.4, PHP 7.4+, no Flex: register with `bin/mkb-install register <bundle class>`).
 
 This package never requires WordPress. `exponential:kernel:add wordpress` installs WordPress core
 with Composer, the bundle and this bridge, on the site that asks for it.
