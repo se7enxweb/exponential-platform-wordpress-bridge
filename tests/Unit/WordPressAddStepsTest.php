@@ -85,7 +85,7 @@ final class WordPressAddStepsTest extends TestCase
         $decision = (new CompatibilityChecker())->decide('6.x', 'wordpress', '6', $mode);
 
         return new AddContext('blog', 'wordpress', '6', '6.x', $decision, $this->project, 'www.example.com', 'mysql', [
-            'kernel' => 'wordpress', 'version' => '6', 'mode' => $decision->mode->value, 'public_base_url' => '/blog', 'identity' => ['mode' => 'none'],
+            'kernel' => 'wordpress', 'version' => '6', 'mode' => $decision->mode, 'public_base_url' => '/blog', 'identity' => ['mode' => 'none'],
         ], $options + ['db-dsn' => 'env:DATABASE_URL', 'db-mode' => 'same']);
     }
 
