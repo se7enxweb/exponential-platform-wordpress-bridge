@@ -65,6 +65,6 @@ final class WordPressRunProviderTest extends TestCase
     public function testMissingWpCliNamesTheComposerCommand(): void
     {
         $this->expectExceptionMessage('composer require wp-cli/wp-cli-bundle');
-        (new WordPressRunProvider())->spec(new RunContext('blog', 'wordpress', ['mode' => 'in-process', 'root' => '/x', 'options' => ['wp_cli' => '/nonexistent']], '/nonexistent-project', []));
+        (new WordPressRunProvider(new Filesystem(), static fn (): ?string => null))->spec(new RunContext('blog', 'wordpress', ['mode' => 'in-process', 'root' => '/x', 'options' => ['wp_cli' => '/nonexistent']], '/nonexistent-project', []));
     }
 }

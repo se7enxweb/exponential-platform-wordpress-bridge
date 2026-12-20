@@ -29,8 +29,11 @@ final class WordPressRunProvider implements RunProviderInterface
         ['theme', 'install'], ['theme', 'update'], ['theme', 'delete'],
     ];
 
-    public function __construct(private readonly Filesystem $fs = new Filesystem())
-    {
+    /** @param (\Closure(string): ?string)|null $which finds an executable on the PATH */
+    public function __construct(
+        private readonly Filesystem $fs = new Filesystem(),
+        private readonly ?\Closure $which = null,
+    ) {
     }
 
     public function supports(string $kernel): bool
@@ -111,7 +114,7 @@ final class WordPressRunProvider implements RunProviderInterface
         $candidates = [
             $context->instance['options']['wp_cli'] ?? null,
             rtrim($context->projectDir, '/') . '/vendor/bin/wp',
-            (new ExecutableFinder())->find('wp'),
+            null !== $this->which ? ($this->which)('wp') : (new ExecutableFinder())->find('wp'),
         ];
         foreach ($candidates as $c) {
             if (\is_string($c) && '' !== $c && is_file($c)) {
