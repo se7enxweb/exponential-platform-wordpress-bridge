@@ -18,7 +18,7 @@ jobs:
       matrix:
         php: ['8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check access to the private bundle
         env:
           MKB_BUNDLE_TOKEN: ${{ secrets.MKB_BUNDLE_TOKEN }}
@@ -27,7 +27,7 @@ jobs:
             echo "::error::Secret MKB_BUNDLE_TOKEN is missing: a read-only token for se7enxweb/exponential-platform-multi-kernel-bundle is needed to install it."
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: se7enxweb/exponential-platform-multi-kernel-bundle
           ref: '6.x'
