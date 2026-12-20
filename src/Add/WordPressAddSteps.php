@@ -177,6 +177,7 @@ final class WordPressAddSteps implements AddStepProviderInterface
                 ['EXP_MKB_INSTANCE' => $name, 'EXP_MKB_KEYS_FILE' => $keysFile, 'EXP_MKB_USERS' => 'platform-master'],
             );
             $poolFile = $system . '/php-fpm-pool.conf';
+            $context->instance['options'] += array_filter(['core' => $core, 'pool_user' => $user, 'pool_php' => $context->option('pool-php')]);
             $context->instance['transport'] = [
                 'type' => 'fastcgi',
                 'address' => 'unix://' . $socket,
