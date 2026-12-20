@@ -60,7 +60,9 @@ final class RealWordPressTest extends TestCase
             self::assertStringContainsString((string) getenv('MKB_WP_EXPECT'), (string) $response->getContent());
         }
         self::assertSame($before, GlobalState::capture()->fingerprint(), 'platform state unchanged after a real WordPress request');
-        fwrite(STDERR, sprintf("\nin-process WordPress front page: %.1f ms, %d bytes\n", $ms, \strlen((string) $response->getContent())));
+        if (getenv('MKB_TIMING_FILE')) {
+            file_put_contents((string) getenv('MKB_TIMING_FILE'), sprintf("in-process WordPress front page: %.1f ms, %d bytes\n", $ms, \strlen((string) $response->getContent())), FILE_APPEND);
+        }
     }
 
     #[RunInSeparateProcess]

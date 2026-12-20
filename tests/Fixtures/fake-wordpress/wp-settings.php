@@ -22,3 +22,6 @@ function wp() {
     $GLOBALS['fake_wp_cookies'] = $_COOKIE;
     apply_filters('wp_headers', ['Content-Type' => 'text/html; charset=UTF-8', 'X-Pingback' => '']);
 }
+function do_action($hook, ...$args) { apply_filters($hook, null, ...$args); }
+function remove_action($hook, $cb, $priority = 10) { return true; }
+function remove_all_actions($hook) { unset($GLOBALS['wp_filter'][$hook]); return true; }

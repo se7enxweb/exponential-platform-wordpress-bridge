@@ -132,6 +132,7 @@ final class WordPressKernel implements ForeignKernelInterface
                     $capture->hook();
                     \wp();
                     require ABSPATH . WPINC . '/template-loader.php';
+                    self::runShutdownInside();
                 } finally {
                     $output = (string) ob_get_clean();
                 }
@@ -180,7 +181,9 @@ final class WordPressKernel implements ForeignKernelInterface
                 \define($constant, $value);
             }
         }
-        foreach (['AUTOMATIC_UPDATER_DISABLED' => true, 'DISALLOW_FILE_MODS' => true, 'DISALLOW_FILE_EDIT' => true, 'WP_AUTO_UPDATE_CORE' => false] as $constant => $value) {
+        // Cron runs from a systemd timer (exponential:kernel:run <name> -- cron event run --due-now),
+        // never from a visitor's request inside the platform process.
+        foreach (['AUTOMATIC_UPDATER_DISABLED' => true, 'DISALLOW_FILE_MODS' => true, 'DISALLOW_FILE_EDIT' => true, 'WP_AUTO_UPDATE_CORE' => false, 'DISABLE_WP_CRON' => true] as $constant => $value) {
             if (!\defined($constant)) {
                 \define($constant, $value);
             }
@@ -193,6 +196,21 @@ final class WordPressKernel implements ForeignKernelInterface
 
         self::loadSettings();
         $this->booted = true;
+    }
+
+    /**
+     * WordPress runs its `shutdown` actions from a PHP shutdown function, after the platform has
+     * taken its state back. Run them now, inside, and leave nothing for the end of the process.
+     * Its output-buffer flush is skipped: the bridge owns the buffers.
+     */
+    private static function runShutdownInside(): void
+    {
+        if (!\function_exists('do_action')) {
+            return;
+        }
+        \remove_action('shutdown', 'wp_ob_end_flush_all', 1);
+        \do_action('shutdown');
+        \remove_all_actions('shutdown');
     }
 
     /** Loads wp-settings.php; it globalizes what it needs, as it does under WP-CLI. */
