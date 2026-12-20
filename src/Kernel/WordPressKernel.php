@@ -59,6 +59,8 @@ final class WordPressKernel implements ForeignKernelInterface
             $_COOKIE = $this->requestGlobals['_COOKIE'] ?? $_COOKIE;
             $_FILES = $this->requestGlobals['_FILES'] ?? $_FILES;
             $_REQUEST = $this->requestGlobals['_REQUEST'] ?? $_REQUEST;
+            // Facade calls from the console have no request; WordPress still reads these.
+            $_SERVER += ['REQUEST_URI' => '/', 'REQUEST_METHOD' => 'GET', 'HTTP_HOST' => (string) parse_url((string) ($this->constants['WP_HOME'] ?? 'http://localhost'), PHP_URL_HOST)];
         });
     }
 
