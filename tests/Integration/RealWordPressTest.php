@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
  * Real WordPress 6.x in-process. Needs an installed WordPress and its database:
  *   MKB_WP_ROOT=/path/to/wordpress-core MKB_WP_DB_NAME=... MKB_WP_DB_USER=... MKB_WP_DB_PASSWORD=...
  *   MKB_WP_DB_HOST=127.0.0.1:3306 MKB_WP_TABLE_PREFIX=wp_ MKB_WP_HOME=http://wp0.local/blog
- *   MKB_WP_EXPECT="text the front page shows"
+ *   MKB_WP_EXPECT="text the front page shows" MKB_WP_MAJOR=7 (default 6)
  */
 final class RealWordPressTest extends TestCase
 {
@@ -72,7 +72,7 @@ final class RealWordPressTest extends TestCase
         $titles = $kernel->runInside(static fn (): array => array_map(static fn ($p): string => $p->post_title, get_posts(['numberposts' => 5])));
         self::assertNotEmpty($titles);
         $version = $kernel->runInside(static fn (): string => $GLOBALS['wp_version']);
-        self::assertMatchesRegularExpression('/^6\./', $version);
+        self::assertMatchesRegularExpression('/^' . preg_quote((string) (getenv('MKB_WP_MAJOR') ?: '6'), '/') . '\./', $version);
     }
 
     #[RunInSeparateProcess]
