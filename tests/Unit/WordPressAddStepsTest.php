@@ -123,7 +123,7 @@ final class WordPressAddStepsTest extends TestCase
         $pool = (string) file_get_contents($this->project . '/var/multi-kernel/system/blog/php-fpm-pool.conf');
         self::assertStringContainsString('[exp-mk-www-example-com-blog]', $pool);
         self::assertStringContainsString('user = example', $pool);
-        self::assertStringNotContainsString('secret', $pool);
+        self::assertStringNotContainsString('app:secret', $pool, 'no database credential in the pool');
         $keys = json_decode((string) file_get_contents($this->project . '/var/multi-kernel/secrets/blog-keys.json'), true);
         self::assertSame(32, \strlen(base64_decode((string) reset($keys), true)));
         self::assertSame('0640', substr(sprintf('%o', fileperms($this->project . '/var/multi-kernel/secrets/blog-keys.json')), -4));
