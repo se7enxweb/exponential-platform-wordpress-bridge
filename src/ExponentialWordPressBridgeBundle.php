@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Exponential\MultiKernel\WordPress;
 
 use Exponential\MultiKernel\DependencyInjection\ExponentialMultiKernelExtension;
+use Exponential\MultiKernel\System\ComposerRunnerInterface;
+use Exponential\MultiKernel\System\TablePrefixCheckerInterface;
+use Exponential\MultiKernel\WordPress\Add\WordPressAddSteps;
 use Exponential\MultiKernel\WordPress\Kernel\WordPressKernelFactory;
+use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
@@ -16,6 +21,12 @@ final class ExponentialWordPressBridgeBundle extends Bundle
     {
         $container->register(WordPressKernelFactory::class)
             ->addTag(ExponentialMultiKernelExtension::FACTORY_TAG, ['priority' => 10]);
+        $container->register(WordPressAddSteps::class)
+            ->setArguments([
+                new Reference(ComposerRunnerInterface::class),
+                new Reference(TablePrefixCheckerInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ])
+            ->addTag(ExponentialMultiKernelExtension::ADD_STEP_TAG);
     }
 
     public function getPath(): string
