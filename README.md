@@ -35,6 +35,25 @@ Companion settings (constants or environment, never literal secrets): `EXP_MKB_I
 readable only by the pool user; preferred, since PHP-FPM's `env[]` strips JSON quotes), `EXP_MKB_USERS` (`platform-master`, `two-way`,
 `separate`), `EXP_MKB_LINK_BY_LOGIN`.
 
+## kernel:add
+
+`exponential:kernel:add wordpress` plans and applies (`Add\WordPressAddSteps`):
+
+1. `composer require johnpbloch/wordpress-core --no-scripts`, restored if it fails;
+2. the instance's own `wordpress/<name>/wp-content` with the companion in `mu-plugins`; the table
+   prefix (`wp_<name>_` by default) is checked against the database first, and a clash refuses the add;
+3. `var/multi-kernel/system/<name>/static-assets.conf`: Apache and nginx rules that serve only
+   WordPress's static files (never its PHP);
+4. proxy mode: the PHP-FPM pool, a front controller and `wp-config.php` without secrets, and the
+   signing key file (`var/multi-kernel/secrets/<name>-keys.json`, 0640), referenced by the
+   environment variable the command names.
+
+Database credentials are references: `DATABASE_URL` parts for the same database, or
+`EXP_MKB_<NAME>_DB_*` for a separate one.
+
+A fatal error inside in-process WordPress ends with a plain error page and a log line, never half a
+page.
+
 ## Configuration (in-process)
 
 ```yaml

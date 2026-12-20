@@ -9,3 +9,8 @@ Nothing is released yet. The first release of this branch will be `6.0.0.0`.
 - Added: Kernel factory registered with the Multi-Kernel Bridge.
 - Added: Companion must-use plugin for proxy mode: verifies the signed identity and links the user.
 - Added: Unit tests against a stand-in WordPress and integration tests against real WordPress 6.x.
+- Added: kernel:add steps: Composer require without scripts and restored on failure, table prefix
+  preflight, wp-content with the companion, static asset rules, and for proxy mode the PHP-FPM
+  pool, front controller, wp-config.php and signing key file.
+- Added: A fatal error inside in-process WordPress gives a plain error page and a log line.
+- Updated: The companion reads its keys from EXP_MKB_KEYS_FILE as well.
