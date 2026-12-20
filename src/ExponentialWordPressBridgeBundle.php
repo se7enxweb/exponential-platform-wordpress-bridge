@@ -27,6 +27,8 @@ final class ExponentialWordPressBridgeBundle extends Bundle
                 new Reference(TablePrefixCheckerInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->addTag(ExponentialMultiKernelExtension::ADD_STEP_TAG);
+        $container->register(\Exponential\MultiKernel\WordPress\Run\WordPressRunProvider::class)
+            ->addTag(ExponentialMultiKernelExtension::RUN_TAG);
     }
 
     public function getPath(): string
