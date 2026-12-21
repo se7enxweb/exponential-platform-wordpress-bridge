@@ -14,3 +14,13 @@ function get_user_by($field, $value) { return 'editor' === $value ? (object) ['I
 function update_user_meta($id, $key, $value) { $GLOBALS['stub_user_meta'][$id][$key] = $value; return true; }
 function get_transient($key) { return $GLOBALS['stub_transients'][$key] ?? false; }
 function set_transient($key, $value, $ttl) { $GLOBALS['stub_transients'][$key] = $value; return true; }
+$GLOBALS['stub_user_roles'] = [42 => ['subscriber']];
+function wp_roles() { return (object) ['roles' => ['administrator' => [], 'editor' => [], 'subscriber' => []]]; }
+class WP_User
+{
+    public $ID;
+    public $roles;
+    public function __construct($id) { $this->ID = $id; $this->roles = $GLOBALS['stub_user_roles'][$id] ?? []; }
+    public function set_role($role) { $this->roles = [$role]; $GLOBALS['stub_user_roles'][$this->ID] = $this->roles; }
+    public function add_role($role) { $this->roles[] = $role; $GLOBALS['stub_user_roles'][$this->ID] = $this->roles; }
+}
