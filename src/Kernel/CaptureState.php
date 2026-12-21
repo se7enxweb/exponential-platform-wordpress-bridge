@@ -104,10 +104,12 @@ final class CaptureState
 
     /**
      * The wp_die handler: never returns.
-     * @return never
+     *
      * @param mixed $message
      * @param mixed $title
      * @param mixed $args
+     *
+     * @return never
      */
     public function die($message = '', $title = '', $args = [])
     {
@@ -129,7 +131,7 @@ final class CaptureState
     public function collectRawHeaders(): void
     {
         foreach (headers_list() as $line) {
-            if (\in_array($line, $this->platformHeaders, true) || strpos($line, ':') === false) {
+            if (\in_array($line, $this->platformHeaders, true) || false === strpos($line, ':')) {
                 continue;
             }
             [$name, $value] = explode(':', $line, 2);

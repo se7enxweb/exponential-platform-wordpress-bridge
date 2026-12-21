@@ -11,3 +11,5 @@ parameters:
         -
             identifier: require.fileNotFound
             path: src/Kernel/WordPressKernel.php
+        # Rector writes @readonly on downgraded promoted properties that keep a default value.
+        - identifier: property.readOnlyByPhpDocDefaultValue

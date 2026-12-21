@@ -33,12 +33,12 @@ final class WordPressKernel implements ForeignKernelInterface
      */
     private string $name;
     /**
-     * @var string
      * @readonly
      */
     private string $root;
     /**
      * @var array<string, mixed>
+     *
      * @readonly
      */
     private array $constants;
@@ -47,7 +47,6 @@ final class WordPressKernel implements ForeignKernelInterface
      */
     private string $tablePrefix = 'wp_';
     /**
-     * @var string|null
      * @readonly
      */
     private ?string $mount = null;
@@ -286,6 +285,7 @@ final class WordPressKernel implements ForeignKernelInterface
 
     /**
      * Platform session and login cookies never reach WordPress (decision 51).
+     *
      * @var mixed[]
      */
     public const PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
@@ -299,7 +299,7 @@ final class WordPressKernel implements ForeignKernelInterface
     {
         foreach (array_keys($cookies) as $name) {
             foreach (self::PLATFORM_COOKIES as $pattern) {
-                if (substr_compare($pattern, '*', -strlen('*')) === 0 ? strncmp((string) $name, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) === 0 : $name === $pattern) {
+                if (0 === substr_compare($pattern, '*', -strlen('*')) ? 0 === strncmp((string) $name, substr($pattern, 0, -1), strlen(substr($pattern, 0, -1))) : $name === $pattern) {
                     unset($cookies[$name]);
                 }
             }
@@ -329,7 +329,7 @@ final class WordPressKernel implements ForeignKernelInterface
             if ('cookie' === $name) {
                 continue;
             }
-            $server['HTTP_' . strtoupper(str_replace('-', '_', (string) $name))] = implode(', ', $values);
+            $server['HTTP_' . strtoupper(str_replace('-', '_', (string) $name))] = implode(', ', array_map('strval', (array) $values));
         }
         $cookie = [];
         foreach (self::foreignCookies($request->cookies->all()) as $k => $v) {
