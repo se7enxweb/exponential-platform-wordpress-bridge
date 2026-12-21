@@ -246,7 +246,7 @@ final class WordPressKernel implements ForeignKernelInterface
     }
 
     /** Platform session and login cookies never reach WordPress (decision 51). */
-    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'REMEMBERME', 'is_logged_in'];
+    public const array PLATFORM_COOKIES = ['PHPSESSID', 'eZSESSID*', 'IBX_SESSION_ID*', 'REMEMBERME', 'is_logged_in'];
 
     /**
      * @param array<string, mixed> $cookies
