@@ -81,14 +81,44 @@ final class Exp_Mkb_Companion
         }
         $found = get_users(array('meta_key' => self::META, 'meta_value' => (string) $claims['sub'], 'number' => 1, 'fields' => 'ID'));
         if (!empty($found)) {
-            return (int) $found[0];
+            return self::applyRoles((int) $found[0], $claims);
         }
         if (self::setting('EXP_MKB_LINK_BY_LOGIN') && !empty($claims['login'])) {
             $user = get_user_by('login', (string) $claims['login']);
             if ($user) {
                 update_user_meta($user->ID, self::META, (string) $claims['sub']);
 
-                return (int) $user->ID;
+                return self::applyRoles((int) $user->ID, $claims);
+            }
+        }
+
+        return $userId;
+    }
+
+    /**
+     * MKB-R14, R17: the roles the platform asserted (the instance's role map) that exist in this
+     * WordPress become the user's roles; asserted roles WordPress does not know are ignored, and
+     * with none it knows the user is left as it is. EXP_MKB_APPLY_ROLES=0 turns this off.
+     */
+    public static function applyRoles($userId, array $claims)
+    {
+        if ('0' === (string) self::setting('EXP_MKB_APPLY_ROLES', '1') || !function_exists('wp_roles')) {
+            return $userId;
+        }
+        $known = array_keys(wp_roles()->roles);
+        $want = array_values(array_unique(array_intersect(isset($claims['roles']) ? (array) $claims['roles'] : array(), $known)));
+        if (array() === $want) {
+            return $userId;
+        }
+        $user = new WP_User($userId);
+        $have = array_values($user->roles);
+        sort($have);
+        $sorted = $want;
+        sort($sorted);
+        if ($have !== $sorted) {
+            $user->set_role(array_shift($want));
+            foreach ($want as $role) {
+                $user->add_role($role);
             }
         }
 
