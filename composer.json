@@ -1,6 +1,6 @@
 {
     "name": "se7enxweb/exponential-platform-wordpress-bridge",
-    "description": "WordPress 6.x for the Exponential Platform Multi-Kernel Bridge (MKB): in-process where it fits, proxied with a signed identity otherwise.",
+    "description": "WordPress 6.x and 7.x for the Exponential Platform Multi-Kernel Bridge (MKB): in-process where it fits, proxied with a signed identity otherwise.",
     "type": "symfony-bundle",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/se7enxweb/exponential-platform-wordpress-bridge",
@@ -37,7 +37,7 @@
         "se7enxweb/synergy": "~3.4.62"
     },
     "conflict": {
-        "johnpbloch/wordpress-core": ">=7.0"
+        "johnpbloch/wordpress-core": ">=8.0"
     },
     "suggest": {
         "johnpbloch/wordpress-core": "WordPress core, installed by exponential:kernel:add wordpress (never required by this package)"
