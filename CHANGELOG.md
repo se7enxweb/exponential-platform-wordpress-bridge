@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (3.x)
+## 1.1.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `3.0.0.0`; for DXP 3.3, same code as `4.x`.
+The first release of this branch; for DXP 3.3, same code as `4.x`.
 
 - Updated: WordPress 7 supported (decision 11 widened on 2026-12-21): the core conflict moves to 8.0.
 - Added: In-process WordPress kernel with lazy boot, state guard, redirect and wp_die capture,
