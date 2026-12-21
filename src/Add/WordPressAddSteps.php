@@ -67,7 +67,7 @@ final class WordPressAddSteps implements AddStepProviderInterface
             if (null === $tables) {
                 $prefixPlan['check'] = 'skipped: the database could not be reached';
             } elseif ([] !== $tables && !$context->option('reconfigure')) {
-                throw new AddRefusedException(sprintf('Tables with prefix "%s" exist already (%s). Choose --table-prefix, or --reconfigure to reuse them.', $prefix, implode(', ', \array_slice($tables, 0, 5))));
+                throw new AddRefusedException(sprintf('Tables with prefix "%s" exist already (%s). Choose --table-prefix, or --set reconfigure=1 to reuse them.', $prefix, implode(', ', \array_slice($tables, 0, 5))));
             } else {
                 $prefixPlan['check'] = 'free';
             }
