@@ -37,7 +37,7 @@ final class WordPressAddStepsTest extends TestCase
     private function provider(?array $tables = [], bool $composerFails = false): WordPressAddSteps
     {
         $calls = &$this->composerCalls;
-        $composer = new class ($calls, $composerFails) implements ComposerRunnerInterface {
+        $composer = new class($calls, $composerFails) implements ComposerRunnerInterface {
             public function __construct(private array &$calls, private bool $fail)
             {
             }
@@ -56,7 +56,7 @@ final class WordPressAddStepsTest extends TestCase
                 }
             }
         };
-        $prefixes = new class ($tables) implements TablePrefixCheckerInterface {
+        $prefixes = new class($tables) implements TablePrefixCheckerInterface {
             public ?string $asked = null;
 
             public function __construct(private ?array $tables)
