@@ -6,3 +6,8 @@ parameters:
     tmpDir: var/phpstan
     scanFiles:
         - phpstan/wordpress-stubs.php
+    ignoreErrors:
+        # WordPress core is not a dependency of the bridge: its files exist in the instance only.
+        -
+            identifier: require.fileNotFound
+            path: src/Kernel/WordPressKernel.php
