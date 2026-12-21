@@ -50,6 +50,7 @@ final class CompanionTest extends TestCase
         self::assertSame('14', \Exp_Mkb_Companion::claims()['sub']);
         self::assertSame(42, \Exp_Mkb_Companion::determineUser(0));
         self::assertSame('14', $GLOBALS['stub_user_meta'][42]['exp_mkb_user_id']);
+        self::assertSame(['editor'], $GLOBALS['stub_user_roles'][42], 'the asserted role WordPress knows replaces the old one (MKB-R14)');
         self::assertArrayNotHasKey('HTTP_X_EXP_KERNEL_IDENTITY', $_SERVER, 'the raw header is not left for plugins to read');
     }
 
