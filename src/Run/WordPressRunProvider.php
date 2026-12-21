@@ -88,7 +88,7 @@ final class WordPressRunProvider implements RunProviderInterface
     /** @param list<string> $names */
     public static function wpConfig(array $names, string $core): string
     {
-        $list = var_export(array_values(array_map('strval', $names)), true);
+        $list = var_export(array_map('strval', $names), true);
         $abspath = var_export($core . '/', true);
 
         return <<<PHP
