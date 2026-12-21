@@ -12,7 +12,7 @@
  *   EXP_MKB_USERS      platform-master (default), two-way or separate
  *   EXP_MKB_LINK_BY_LOGIN  1 to link a platform user to the WordPress user with the same login
  *
- * Works on every PHP version WordPress 6.x supports; it has no dependency on the platform's code.
+ * Works on every PHP version WordPress 6.x and 7.x supports; it has no dependency on the platform's code.
  */
 
 if (!defined('ABSPATH')) {
