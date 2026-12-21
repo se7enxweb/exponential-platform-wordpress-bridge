@@ -29,6 +29,7 @@ final class WordPressRunProvider implements RunProviderInterface
     private Filesystem $fs;
     /**
      * @var \Closure(string): ?string|null
+     *
      * @readonly
      */
     private ?\Closure $which = null;
@@ -61,7 +62,7 @@ final class WordPressRunProvider implements RunProviderInterface
 
     public function refuse(array $args): ?string
     {
-        $words = array_values(array_filter($args, static fn (string $a): bool => strncmp($a, '-', strlen('-')) !== 0));
+        $words = array_values(array_filter($args, static fn (string $a): bool => 0 !== strncmp($a, '-', strlen('-'))));
         foreach (self::REFUSED as $prefix) {
             if (\array_slice($words, 0, \count($prefix)) === $prefix) {
                 return sprintf('"wp %s" changes code outside Composer and is refused; use composer require/update instead.', implode(' ', $prefix));

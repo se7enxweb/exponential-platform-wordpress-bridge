@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Exponential\MultiKernel\WordPress\Tests\Unit;
 
-use Exponential\MultiKernel\WordPress\Remove\WordPressRemoveSteps;
 use Exponential\MultiKernel\Remove\RemoveContext;
 use Exponential\MultiKernel\System\TableStoreInterface;
+use Exponential\MultiKernel\WordPress\Remove\WordPressRemoveSteps;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -26,7 +26,7 @@ final class WordPressRemoveStepsTest extends TestCase
     {
         $db = &$this->db;
 
-        return new class ($db) implements TableStoreInterface {
+        return new class($db) implements TableStoreInterface {
             /** @var array<string, array<string, string>> */
             private $db;
 

@@ -229,7 +229,7 @@ final class WordPressAddSteps implements AddStepProviderInterface
 
     private static function resolveDsn(string $value): ?string
     {
-        if (strncmp($value, 'env:', strlen('env:')) === 0) {
+        if (0 === strncmp($value, 'env:', strlen('env:'))) {
             $env = $_SERVER[substr($value, 4)] ?? $_ENV[substr($value, 4)] ?? getenv((string) substr($value, 4));
 
             return \is_string($env) && '' !== $env ? $env : null;
