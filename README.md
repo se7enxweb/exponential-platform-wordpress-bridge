@@ -5,7 +5,8 @@ WordPress inside Exponential Platform: in-process on every line from DXP 2.5 to 
 `se7enxweb/exponential-platform-wordpress-bridge` adds WordPress 6.x and 7.x to the Exponential Platform
 Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status:** on Packagist as the development version `6.x-dev`; tagged releases follow. Branch `6.x` targets
+> **Status:** released as `1.4.0.0` (2026-12-21; later fixes count the last position, `1.4.0.1`); the
+> branch head is on Packagist as `6.x-dev`. Branch `6.x` targets
 > Exponential Platform DXP 6.x (Synergy 8.2, PHP 8.4+).
 
 Install guide: [`docs/install.md`](docs/install.md). Upgrade notes: [`UPGRADE.md`](UPGRADE.md).
