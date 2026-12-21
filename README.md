@@ -1,9 +1,11 @@
 # Exponential Platform WordPress bridge
 
+WordPress inside Exponential Platform: in-process on every line from DXP 2.5 to 6.x, or proxied. WordPress 6 and 7, signed sign-in from the platform, shared menus and search, wp-cli through exponential:kernel:run, cron through the platform, plugin installs only through Composer.
+
 `se7enxweb/exponential-platform-wordpress-bridge` adds WordPress 6.x and 7.x to the Exponential Platform
 Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
-> **Status: private, in development.** Not on Packagist and not released. Branch `4.x`: DXP 4.6
+> **Status:** on Packagist as the development version `4.x-dev`; tagged releases follow. Branch `4.x`: DXP 4.6
 > (Synergy 5.4, PHP 7.4 to 8.5); `5.x` and `6.x` for the newer lines.
 
 Install guide: [`docs/install.md`](docs/install.md). Upgrade notes: [`UPGRADE.md`](UPGRADE.md).
