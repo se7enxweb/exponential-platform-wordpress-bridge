@@ -14,7 +14,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
-/** WordPress 6.x for the Multi-Kernel Bridge. Installed only by `exponential:kernel:add wordpress`. */
+/** WordPress 6.x and 7.x for the Multi-Kernel Bridge. Installed only by `exponential:kernel:add wordpress`. */
 final class ExponentialWordPressBridgeBundle extends Bundle
 {
     public function build(ContainerBuilder $container): void

@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * WordPress 6.x running inside the platform's PHP process.
+ * WordPress 6.x and 7.x running inside the platform's PHP process.
  *
  * - Boot is lazy: nothing of WordPress loads until the first call that needs it.
  * - WordPress is loaded the way WP-CLI loads it: constants first, then wp-settings.php from a
