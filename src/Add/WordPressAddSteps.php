@@ -107,6 +107,7 @@ final class WordPressAddSteps implements AddStepProviderInterface
             $composerJson = $project . '/composer.json';
             $alreadyRequired = is_file($composerJson) && isset((json_decode((string) file_get_contents($composerJson), true)['require'] ?? [])[self::CORE_PACKAGE]);
             $composer = $this->composer;
+            /** @var ComposerSnapshot|null $snapshot set by the apply step, read by its rollback */
             $snapshot = null;
             $steps[] = new AddStep(
                 'composer',
