@@ -6,6 +6,9 @@ Prepared, not merged: wordpress 7 for when the owner widens decision 11 (with th
 `extended_versions: [wordpress:7]` and the profile's `next` branch). Based on `6.x`.
 
 - Updated: The core conflict allows wordpress 7; the profile requirement follows the profile's `next` branch (1.1).
+- Added: kernel:remove steps for the instance's own database and a companion outside the project;
+  PHPStan level 8 and the coding standard in CI; install guide (docs/install.md) and upgrade notes
+  (UPGRADE.md).
 
 ## Unreleased (6.x)
 
