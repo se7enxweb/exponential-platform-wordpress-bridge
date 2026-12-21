@@ -1,6 +1,6 @@
 # Exponential Platform WordPress bridge
 
-`se7enxweb/exponential-platform-wordpress-bridge` adds WordPress 6.x to the Exponential Platform
+`se7enxweb/exponential-platform-wordpress-bridge` adds WordPress 6.x and 7.x to the Exponential Platform
 Multi-Kernel Bridge (MKB, `se7enxweb/exponential-platform-multi-kernel-bundle`).
 
 > **Status: private, in development.** Not on Packagist and not released. Branch `3.x`: DXP 3.3 (Synergy 5.4, PHP 8.0+).

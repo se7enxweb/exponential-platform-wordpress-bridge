@@ -4,6 +4,7 @@
 
 Nothing is released yet. The first release of this branch will be `3.0.0.0`; for DXP 3.3, same code as `4.x`.
 
+- Updated: WordPress 7 supported (decision 11 widened on 2026-12-21): the core conflict moves to 8.0.
 - Added: In-process WordPress kernel with lazy boot, state guard, redirect and wp_die capture,
   status, header and cookie capture, shutdown actions run inside, WP-Cron off.
 - Added: Kernel factory registered with the Multi-Kernel Bridge.
