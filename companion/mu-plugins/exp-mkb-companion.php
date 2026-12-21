@@ -163,7 +163,7 @@ final class Exp_Mkb_Companion
     private static function rememberNonce($nonce, $ttl)
     {
         $key = 'exp_mkb_n_' . md5($nonce);
-        if (function_exists('apcu_add') && filter_var(ini_get('apc.enabled'), FILTER_VALIDATE_BOOLEAN)) {
+        if (function_exists('apcu_enabled') && apcu_enabled()) {
             return apcu_add($key, 1, max(1, $ttl));
         }
         if (false !== get_transient($key)) {
