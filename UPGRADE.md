@@ -5,7 +5,7 @@ The first tagged release of this branch will be `2.0.0.0`.
 ## Development builds (before the first release)
 
 - The bridge now requires its profile package (`se7enxweb/exponential-platform-multi-kernel-profile-wordpress`);
-  add its repository next to the bridge's until the first release.
+  Composer installs it from Packagist with the bridge.
 - `johnpbloch/wordpress-core` 8.0 and later conflict with this branch. WordPress 7 is supported
   since decision 11 was widened (2026-12-21).
 - `exponential:kernel:remove --purge` takes the bridge's data too (see `docs/install.md`).
