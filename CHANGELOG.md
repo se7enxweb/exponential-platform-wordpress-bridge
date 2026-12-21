@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased (5.x)
+## 1.3.0.0 (2026-12-21)
 
-The first tagged release of this branch will be `5.0.0.0`; same code as `6.x`, on Synergy 7.4 and PHP 8.3+.
+The first release of this branch; same code as `6.x`, on Synergy 7.4 and PHP 8.3+.
 
 - Updated: WordPress 7 supported (decision 11 widened on 2026-12-21): the core conflict moves to 8.0.
 - Added: In-process WordPress kernel with lazy boot, state guard, redirect and wp_die capture,
