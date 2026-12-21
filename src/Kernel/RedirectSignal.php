@@ -15,6 +15,7 @@ final class RedirectSignal extends \RuntimeException
      * @readonly
      */
     public int $status = 302;
+
     public function __construct(string $location, int $status = 302)
     {
         $this->location = $location;

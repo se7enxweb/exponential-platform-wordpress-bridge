@@ -15,6 +15,7 @@ final class DieSignal extends \RuntimeException
      * @readonly
      */
     public int $status = 500;
+
     public function __construct(string $body, int $status = 500)
     {
         $this->body = $body;
